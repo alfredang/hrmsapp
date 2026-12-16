@@ -5,6 +5,7 @@ import SwiftUI
 /// enforced server-side (403 unless approver or self).
 struct EmployeeRecordsView: View {
     let employee: Employee
+    @EnvironmentObject private var auth: AuthViewModel
     @State private var state: LoadState<EmployeeRecords> = .idle
 
     /// How many rows each section previews before "See all".
@@ -16,6 +17,10 @@ struct EmployeeRecordsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         header(data.employee)
+
+                        // Probation and CCP (16 Dec 2026): status, dates, Pass / Fail and the CCP tick
+                        // for admins. Draws nothing for interns, the directors or an older server.
+                        ProbationCcpCard(employee: employee, viewerIsAdmin: auth.decidesProbation)
 
                         // The month's Annual Leave, No Pay Leave, MC and Payback, with a month
                         // filter, for working out the pay (Alfred, 26 Nov 2026).

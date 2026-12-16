@@ -318,12 +318,15 @@ actor HRMSAPI {
 
     /// Throws `LeaveSubmitError` on a rejected request — the server's leave-rule codes
     /// (`AL_EXCEEDS_BALANCE`, `INTERN_MC_NOT_PAID`, `NPL_CAP_EXCEEDED`) arrive typed.
+    /// A 201 may say the request was filed as No Pay Leave (`convertedToNpl`: an intern's MC, or any
+    /// leave while on probation, then with `onProbation` and a `notice`): see `LeaveSubmitResult`.
+    @discardableResult
     func applyLeave(leaveTypeId: String, startDate: String, endDate: String,
                     dayType: String, reason: String,
-                    documentUrl: String? = nil, documentFileName: String? = nil) async throws {
+                    documentUrl: String? = nil, documentFileName: String? = nil) async throws -> LeaveSubmitResult {
         if isPreview {
             if let err = PreviewData.applyLeaveError(leaveTypeId: leaveTypeId) { throw err }
-            return
+            return PreviewData.applyLeaveResult(leaveTypeId: leaveTypeId)
         }
         var req = URLRequest(url: base.appendingPathComponent("api/leave"))
         req.httpMethod = "POST"
@@ -340,6 +343,51 @@ actor HRMSAPI {
         guard (200..<300).contains(code) else {
             throw LeaveSubmitError.parse(status: code, data: data)
         }
+        return LeaveSubmitResult.parse(data)
+    }
+
+    // MARK: - Probation and CCP (web 16 Dec 2026: /api/employees/{id}/probation)
+
+    /// One person's probation and CCP (the person themselves or an admin). `employeeId` is the
+    /// database id the Team list uses. An older server has no such route (`APIError.notFound`).
+    func probationRecord(employeeId: String) async throws -> ProbationRecord {
+        if isPreview { return PreviewData.probationRecord(id: employeeId) }
+        return try await get(url: base.appendingPathComponent("api/employees/\(employeeId)/probation"),
+                             forbidden: .forbidden("Only an admin can see another person's probation."))
+    }
+
+    /// POST {action: "pass" | "fail"}: admins (role ADMIN) only. Fail terminates the account.
+    /// A refusal (403, or 400 when there is nothing to decide) throws the server's `error` text.
+    func decideProbation(employeeId: String, pass: Bool) async throws -> ProbationRecord {
+        if isPreview { return PreviewData.probationRecord(id: employeeId, decided: pass) }
+        return try await writeProbation(employeeId: employeeId, method: "POST",
+                                        body: ["action": pass ? "pass" : "fail"],
+                                        failure: "Could not \(pass ? "pass" : "fail") the probation.")
+    }
+
+    /// PATCH {ccp}: tick or untick the Career Conversion Programme. Admins only.
+    func setCcp(employeeId: String, on: Bool) async throws -> ProbationRecord {
+        if isPreview { return PreviewData.probationRecord(id: employeeId, ccp: on) }
+        return try await writeProbation(employeeId: employeeId, method: "PATCH", body: ["ccp": on],
+                                        failure: "Could not update CCP.")
+    }
+
+    private func writeProbation(employeeId: String, method: String, body: [String: Any],
+                                failure: String) async throws -> ProbationRecord {
+        var req = URLRequest(url: base.appendingPathComponent("api/employees/\(employeeId)/probation"))
+        req.httpMethod = method
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, resp) = try await safe(req)
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 401 { throw APIError.unauthorized }
+        guard (200..<300).contains(code) else {
+            let msg = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+            throw NSError(domain: "HRMS", code: code, userInfo: [NSLocalizedDescriptionKey: msg ?? failure])
+        }
+        do { return try decoder.decode(ProbationRecord.self, from: data) }
+        catch { throw APIError.decoding }
     }
 
     // MARK: - Trainer contacts (every signed-in user)

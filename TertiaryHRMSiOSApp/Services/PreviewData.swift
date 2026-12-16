@@ -128,32 +128,89 @@ enum PreviewData {
     static let employees = EmployeesResponse(isAdmin: true, employees: [
         Employee(id: "e1", employeeId: "E0001", name: "Alfred Ang", position: "Managing Director",
                  department: "Management", avatarUrl: nil, email: "alfred.ang@tertiaryinfotech.com",
-                 phone: "+65 9123 4567", employmentType: "FULL_TIME", startDate: "2015-01-05T09:00:00Z", intern: false),
+                 phone: "+65 9123 4567", employmentType: "FULL_TIME", startDate: "2015-01-05T09:00:00Z", intern: false,
+                 probation: probationExempt, ccp: ccpOff),
         Employee(id: "e2", employeeId: "E0014", name: "Jasmine Lee", position: "HR Manager",
                  department: "Human Resources", avatarUrl: nil, email: "jasmine.lee@tertiaryinfotech.com",
-                 phone: "+65 9234 5678", employmentType: "FULL_TIME", startDate: "2018-03-12T09:00:00Z", intern: false),
+                 phone: "+65 9234 5678", employmentType: "FULL_TIME", startDate: "2018-03-12T09:00:00Z", intern: false,
+                 probation: probationPassed("2018-03-12", "2018-06-11"), ccp: ccpOff),
         Employee(id: "e3", employeeId: "E0027", name: "Daniel Tan", position: "Senior Trainer",
                  department: "Training", avatarUrl: nil, email: "daniel.tan@tertiaryinfotech.com",
-                 phone: "+65 9345 6789", employmentType: "FULL_TIME", startDate: "2019-07-01T09:00:00Z", intern: false),
+                 phone: "+65 9345 6789", employmentType: "FULL_TIME", startDate: "2019-07-01T09:00:00Z", intern: false,
+                 probation: probationPassed("2019-07-01", "2019-09-30"), ccp: ccpOff),
         Employee(id: "e4", employeeId: "E0033", name: "Priya Nair", position: "Course Consultant",
                  department: "Sales", avatarUrl: nil, email: "priya.nair@tertiaryinfotech.com",
-                 phone: "+65 9456 7890", employmentType: "FULL_TIME", startDate: "2021-09-20T09:00:00Z", intern: false),
+                 phone: "+65 9456 7890", employmentType: "FULL_TIME", startDate: "2021-09-20T09:00:00Z", intern: false,
+                 probation: probationPassed("2021-09-20", "2021-12-19"), ccp: ccpOff),
         Employee(id: "e5", employeeId: "E0041", name: "Marcus Wong", position: "Software Engineer",
                  department: "Technology", avatarUrl: nil, email: "marcus.wong@tertiaryinfotech.com",
-                 phone: "+65 9567 8901", employmentType: "FULL_TIME", startDate: "2022-11-02T09:00:00Z", intern: false),
+                 phone: "+65 9567 8901", employmentType: "FULL_TIME", startDate: "2022-11-02T09:00:00Z", intern: false,
+                 probation: probationOn, ccp: ccpActive),
         Employee(id: "e6", employeeId: "E0048", name: "Siti Rahman", position: "Finance Executive",
                  department: "Finance", avatarUrl: nil, email: "siti.rahman@tertiaryinfotech.com",
-                 phone: "+65 9678 9012", employmentType: "FULL_TIME", startDate: "2023-02-15T09:00:00Z", intern: false),
+                 phone: "+65 9678 9012", employmentType: "FULL_TIME", startDate: "2023-02-15T09:00:00Z", intern: false,
+                 probation: probationReviewDue, ccp: ccpOff),
         Employee(id: "e7", employeeId: "I0002", name: "Amanda Halim", position: "Intern (NYP)",
                  department: "Software Development", avatarUrl: nil, email: "amanda.halim@tertiaryinfotech.com",
-                 phone: "+65 9789 0123", employmentType: "INTERN", startDate: "2026-09-01T09:00:00Z", intern: true),
+                 phone: "+65 9789 0123", employmentType: "INTERN", startDate: "2026-09-01T09:00:00Z", intern: true,
+                 probation: probationIntern, ccp: ccpOff),
         Employee(id: "e8", employeeId: "I0011", name: "Rachel Chua", position: "Intern (SP)",
                  department: "Marketing", avatarUrl: nil, email: "rachel.chua@tertiaryinfotech.com",
-                 phone: "+65 9890 1234", employmentType: "INTERN", startDate: "2026-09-14T09:00:00Z", intern: true),
+                 phone: "+65 9890 1234", employmentType: "INTERN", startDate: "2026-09-14T09:00:00Z", intern: true,
+                 probation: probationIntern, ccp: ccpOff),
         Employee(id: "e9", employeeId: "I0012", name: "Kenneth Wang", position: "Intern (SP)",
                  department: "Software Development", avatarUrl: nil, email: "kenneth.wang@tertiaryinfotech.com",
-                 phone: "+65 9901 2345", employmentType: "INTERN", startDate: "2026-10-05T09:00:00Z", intern: true),
+                 phone: "+65 9901 2345", employmentType: "INTERN", startDate: "2026-10-05T09:00:00Z", intern: true,
+                 probation: probationIntern, ccp: ccpOff),
     ])
+
+    // MARK: Probation and CCP (web 16 Dec 2026). Marcus Wong is on probation and on CCP, Siti
+    // Rahman's probation has ended with no decision yet; `-uiPreviewStaff` signs in on probation.
+    static let probationRule = "No paid leave and no paid MC during probation: every leave and MC is No Pay Leave."
+    static let probationExempt = Probation(applies: false, phase: .exempt, label: "No probation",
+                                           detail: "Directors have no probation period.")
+    static let probationIntern = Probation(applies: false, phase: Probation.Phase.none, label: "No probation",
+                                           detail: "Interns have no probation period.")
+    static let probationOn = Probation(
+        applies: true, phase: .onProbation, restricted: true, start: "2026-10-07", end: "2027-01-06", daysLeft: 22,
+        label: "On probation",
+        detail: "On probation 7 Oct 2026 to 6 Jan 2027 (22 days left). \(probationRule)", canDecide: true)
+    static let probationReviewDue = Probation(
+        applies: true, phase: .reviewDue, restricted: true, start: "2026-09-01", end: "2026-11-30",
+        label: "Probation ended: decision due",
+        detail: "Probation ended on 30 Nov 2026. Waiting for a director to pass or fail it. \(probationRule)",
+        canDecide: true)
+    static func probationPassed(_ start: String, _ end: String, by: String? = nil) -> Probation {
+        Probation(applies: true, phase: .passed, start: start, end: end, label: "Probation passed",
+                  detail: "Probation \(Fmt.day(start)) to \(Fmt.day(end)): passed.",
+                  decidedAt: by == nil ? nil : "2026-12-16T02:00:00.000Z", decidedBy: by)
+    }
+    static let ccpOff = Ccp(ccp: false, phase: Ccp.Phase.none, label: "Not on CCP",
+                            detail: "Not on the Career Conversion Programme.")
+    static let ccpActive = Ccp(ccp: true, phase: .active, start: "2026-10-07", end: "2027-10-06", label: "CCP",
+                               detail: "Career Conversion Programme: 7 Oct 2026 to 6 Oct 2027.")
+
+    /// `GET /api/employees/{id}/probation` for a preview person, after an optional Pass / Fail
+    /// (`decided`) or CCP tick (`ccp`).
+    static func probationRecord(id: String, decided: Bool? = nil, ccp: Bool? = nil) -> ProbationRecord {
+        let person = employees.employees.first { $0.id == id }
+        var probation = person?.probation
+        var status = "ACTIVE"
+        if let decided, let p = probation {
+            if decided {
+                probation = probationPassed(p.start ?? "", p.end ?? "", by: "Alfred Ang")
+            } else {
+                status = "TERMINATED"
+                probation = Probation(applies: true, phase: .failed, start: p.start, end: p.end, label: "Probation failed",
+                                      detail: "Probation \(Fmt.day(p.start)) to \(Fmt.day(p.end)): failed. The account is terminated.",
+                                      decidedAt: "2026-12-16T02:00:00.000Z", decidedBy: "Alfred Ang")
+            }
+        }
+        var programme = person?.ccp
+        if let ccp { programme = ccp ? ccpActive : ccpOff }
+        return ProbationRecord(employeeId: id, name: person?.name, status: status, startDate: person?.startDate,
+                               probation: probation, ccp: programme)
+    }
 
     // MARK: Expenses
     static let expenses = ExpensesResponse(
@@ -331,7 +388,8 @@ enum PreviewData {
     ])
 
     // MARK: Profile
-    static let profile = ProfileResponse(employee: EmployeeProfile(
+    /// The admin preview is a director (no probation); `-uiPreviewStaff` is on probation and on CCP.
+    static var profile: ProfileResponse { ProfileResponse(employee: EmployeeProfile(
         id: "e1", employeeId: "E0001", name: "Alfred Ang",
         email: "alfred.ang@tertiaryinfotech.com", phone: "+65 9123 4567",
         position: "Managing Director", department: "Management",
@@ -340,7 +398,9 @@ enum PreviewData {
         startDate: "2015-01-05T09:00:00Z", endDate: nil, status: "Active", avatarUrl: nil,
         monthlyLeaveRate: 1.33, roles: ["ADMIN", "HR"], role: "ADMIN",
         workdays: [1, 2, 3, 4, 5], workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri"], offDays: ["Sat", "Sun"],
-        officeHours: "9am to 6pm"))
+        officeHours: "9am to 6pm",
+        probation: previewStaff ? probationOn : probationExempt,
+        ccp: previewStaff ? ccpActive : ccpOff)) }
 
     // MARK: Public holidays
     static func holidays(_ year: Int) -> [PublicHoliday] {
@@ -593,6 +653,12 @@ enum PreviewData {
         guard ProcessInfo.processInfo.arguments.contains("al-excess"), leaveTypeId == "lt-al" else { return nil }
         let body = #"{"error":"This request is 15 day(s) but you only have 12.5 day(s) of annual leave available. Leave beyond your entitlement must be taken as No Pay Leave: shorten this request to 12.5 day(s) and apply for the remaining 2.5 day(s) as No Pay Leave (you have 11 No Pay Leave day(s) left this year).","code":"AL_EXCEEDS_BALANCE","alAvailable":12.5,"excessDays":2.5,"npl":{"cap":14,"used":2,"pending":1,"remaining":11},"suggestedLeaveTypeCode":"NPL"}"#
         return LeaveSubmitError.parse(status: 400, data: Data(body.utf8))
+    }
+
+    /// A staff member on probation (`-uiPreviewStaff`): the server files every leave as No Pay Leave.
+    static func applyLeaveResult(leaveTypeId: String) -> LeaveSubmitResult {
+        guard previewStaff, leaveTypeId != "lt-npl" else { return LeaveSubmitResult() }
+        return LeaveSubmitResult(convertedToNpl: true, onProbation: true, notice: ProbationLeave.filedNotice)
     }
 
     // MARK: Trainers (Trainer Admin directory)

@@ -80,6 +80,7 @@ business rules locally; the server remains the single source of truth.
 | ☰ **More menu** | Mirrors the web sidebar for the current view: My Stuff · People · Processes (leave, time off, clock in/out, timesheet / Off In Lieu, approvals) · Accounting (web links: expense / income tracking, bank reconciliation, bank statements) · Finance (claims, payslips) · Documents (SOP) · System (Settings) · Help. Admins do not apply for leave; accountants have no leave, MC or time off |
 | 📘 **SOP** | The company's Standard Operating Procedures in the app (search, grouped by area, numbered steps with who and when). Staff and interns have it as a tab in place of Team, admins after Team and the Trainer Admin view after Trainers; everyone also reaches it from More |
 | 🙋 **Profile** | Your full employee record, with **self-service edit** and **change password** |
+| 🧭 **Probation and CCP** | My Profile shows your probation status, dates and the Career Conversion Programme (CCP). On probation, leave and MC are filed as No Pay Leave and the leave form says so before you submit. Admins see who is on probation or on the CCP in Team, and can pass or fail a probation and tick CCP on a person's page (1.27). |
 
 **Excluded** — by product decision:
 
@@ -139,7 +140,7 @@ TertiaryHRMSiOSApp/
 ## App Store
 
 Bundle id `com.tertiaryinfotech.hrportal` → the existing **Tertiary HRMS** App Store record
-(ASC app `6759821144`). **Status: v1.25 (build 58 — interns see their payslips; Month for pay on each Team person page) is the released version; v1.26 (build 60 — Month for pay adds Time Off and Clock In/Out days, and the balance left today under each leave card with how it is worked out) was submitted for review on 2026-12-02 and is WAITING_FOR_REVIEW:
+(ASC app `6759821144`). **Status: v1.26 (build 60 — Month for pay adds Time Off and Clock In/Out days, and the balance left today under each leave card with how it is worked out) is the released version; v1.27 (build 61 — probation status and dates, CCP, leave filed as No Pay Leave during probation, admin Pass / Fail and CCP tick on a person's page) was submitted for review on 2026-12-16 and is WAITING_FOR_REVIEW:
 [apps.apple.com/sg/app/tertiary-hrms/id6759821144](https://apps.apple.com/sg/app/tertiary-hrms/id6759821144).** Submission is automated via the bundled `app-store-submission` skill and
 its bundled `asc_submit.py` (App Store Connect API); `ios-auto-release` wires up CI/CD for
 future builds. Credentials live in a gitignored `.env`; the `.p8` key never enters the repo.

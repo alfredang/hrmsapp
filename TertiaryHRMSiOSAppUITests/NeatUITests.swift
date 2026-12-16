@@ -452,7 +452,10 @@ final class NeatUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No Pay Leave"].exists)
         XCTAssertTrue(app.staticTexts["No Pay MC"].exists)
         XCTAssertTrue(app.staticTexts["Payback"].exists)
-        XCTAssertTrue(app.staticTexts["Time Off"].exists)
+        // The Probation and CCP card sits above (16 Dec 2026), so the grid's last row is drawn once
+        // it scrolls into view.
+        if !app.staticTexts["Time Off"].exists { app.swipeUp() }
+        XCTAssertTrue(app.staticTexts["Time Off"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Clock In/Out"].exists)
         XCTAssertTrue(app.staticTexts["20 days"].exists)
         XCTAssertTrue(app.staticTexts["7 × 8 mo of internship ÷ 12 = 4 days earned − 2 days used"].exists,
@@ -460,6 +463,100 @@ final class NeatUITests: XCTestCase {
         snap(app, "records-pay-month")
         app.buttons["records.payMonth.previous"].tap()
         XCTAssertNotEqual(app.staticTexts["records.payMonth.month"].label, first)
+    }
+
+    /// Probation and CCP (16 Dec 2026). Team: tags on staff rows. Team → person: the card with the
+    /// status, Pass / Fail (Fail asks first) and the CCP tick; none for an intern.
+    func testProbationAndCcpOnTeamAndRecords() {
+        let app = launch(["-uiPreviewTab", "3"])
+        let tag = app.staticTexts["team.probation.E0041"]
+        XCTAssertTrue(tag.waitForExistence(timeout: 10), "On probation tag on Marcus Wong")
+        XCTAssertEqual(tag.label, "On probation")
+        XCTAssertEqual(app.staticTexts["team.ccp.E0041"].label, "CCP")
+        XCTAssertEqual(app.staticTexts["team.probationEnded.E0048"].label, "Probation ended")
+        XCTAssertFalse(app.staticTexts["team.probation.E0014"].exists, "passed: no tag")
+        snap(app, "team-probation-tags")
+
+        app.staticTexts["Marcus Wong"].tap()
+        let status = app.staticTexts["records.probation.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(status.label, "On probation")
+        XCTAssertTrue(app.staticTexts["7 Oct 2026"].firstMatch.exists)
+        let fail = app.buttons["records.probation.fail"]
+        XCTAssertTrue(fail.exists)
+        XCTAssertTrue(app.buttons["records.probation.pass"].exists)
+        let toggle = app.switches["records.ccp.toggle"]
+        XCTAssertTrue(toggle.exists)
+        XCTAssertEqual(toggle.value as? String, "1")
+        snap(app, "records-probation")
+
+        // Fail asks first, and says what it does.
+        fail.tap()
+        let alert = app.alerts["Fail probation?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["This terminates Marcus Wong's account. They can no longer sign in."].exists)
+        snap(app, "records-probation-fail-confirm")
+        alert.buttons["Cancel"].tap()
+        XCTAssertEqual(status.label, "On probation", "Cancel changes nothing")
+
+        // Pass: the card is redrawn from the response, and there is nothing left to decide.
+        app.buttons["records.probation.pass"].tap()
+        let passed = NSPredicate(format: "label == 'Probation passed'")
+        expectation(for: passed, evaluatedWith: status)
+        waitForExpectations(timeout: 5)
+        XCTAssertFalse(app.buttons["records.probation.pass"].exists)
+        XCTAssertFalse(app.buttons["records.probation.fail"].exists)
+        snap(app, "records-probation-passed")
+
+        // An intern has no probation and no CCP: no card.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.segmentedControls["team.group"].buttons["Interns 3"].tap()
+        let intern = app.staticTexts["Amanda Halim"]
+        XCTAssertTrue(intern.waitForExistence(timeout: 5))
+        intern.tap()
+        XCTAssertTrue(app.buttons["records.balance.AL"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Probation and CCP"].exists)
+        XCTAssertFalse(app.switches["records.ccp.toggle"].exists)
+    }
+
+    /// My Profile shows Probation and CCP for staff on probation; a director has neither. Apply for
+    /// leave warns before submitting and shows the server's notice afterwards.
+    func testProbationOnProfileAndApplyLeave() {
+        let staff = launch(["-uiPreviewStaff", "-uiPreviewOpen", "profile"])
+        let status = staff.staticTexts["profile.probation.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(status.label, "On probation")
+        XCTAssertTrue(staff.staticTexts["profile.probation.detail"].label.contains("22 days left"))
+        staff.swipeUp()
+        XCTAssertEqual(staff.staticTexts["profile.ccp.status"].label, "CCP")
+        XCTAssertTrue(staff.staticTexts["6 Oct 2027"].exists)
+        snap(staff, "profile-probation-ccp")
+        staff.terminate()
+
+        let admin = launch(["-uiPreviewOpen", "profile"])
+        XCTAssertTrue(admin.staticTexts["Work Schedule"].waitForExistence(timeout: 10))
+        XCTAssertFalse(admin.staticTexts["profile.probation.status"].exists, "directors have no probation")
+        XCTAssertFalse(admin.staticTexts["profile.ccp.status"].exists)
+        admin.terminate()
+
+        let form = launch(["-uiPreviewStaff", "-uiPreviewOpen", "applyleave"])
+        let notice = form.staticTexts["applyLeave.probationNotice"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertEqual(notice.label, "You are on probation, so there is no paid leave or paid MC yet. This request will be filed as No Pay Leave.")
+        snap(form, "apply-leave-probation")
+        let submit = form.buttons["Submit as No Pay Leave"]
+        if !submit.isHittable { form.swipeUp() }
+        submit.tap()
+        let done = form.alerts["Request submitted"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertTrue(done.staticTexts["You are on probation, so there is no paid leave or paid MC yet. This request is filed as No Pay Leave."].exists)
+        snap(form, "apply-leave-probation-filed")
+        form.terminate()
+
+        // Not on probation: no notice.
+        let plain = launch(["-uiPreviewOpen", "applyleave"])
+        XCTAssertTrue(plain.buttons["Submit request"].waitForExistence(timeout: 10))
+        XCTAssertFalse(plain.staticTexts["applyLeave.probationNotice"].exists)
     }
 
     func testRecordsShowBalancesAndClockOnlyForInterns() {

@@ -55,7 +55,8 @@ struct TeamView: View {
         guard !query.isEmpty else { return list }
         let q = query.lowercased()
         return list.filter { e in
-            [e.name, e.position, e.department, e.email, e.employmentLabel].compactMap { $0?.lowercased() }.contains { $0.contains(q) }
+            ([e.name, e.position, e.department, e.email, e.employmentLabel] + e.statusTags.map { Optional($0.text) })
+                .compactMap { $0?.lowercased() }.contains { $0.contains(q) }
         }
     }
 
@@ -81,6 +82,15 @@ struct TeamView: View {
                                 .foregroundStyle(e.employmentType == "PART_TIME" ? Theme.navy950 : Theme.chipInk)
                                 .clipShape(Capsule())
                                 .accessibilityIdentifier("team.type.\(e.employeeId)")
+                        }
+                    }
+                    // Probation and CCP (admins, staff rows; 16 Dec 2026).
+                    if isAdmin, !e.statusTags.isEmpty {
+                        HStack(spacing: 6) {
+                            ForEach(e.statusTags) { t in
+                                EmployeeTagView(tag: t)
+                                    .accessibilityIdentifier("team.\(t.kind.rawValue).\(e.employeeId)")
+                            }
                         }
                     }
                     if isAdmin, let email = e.email {

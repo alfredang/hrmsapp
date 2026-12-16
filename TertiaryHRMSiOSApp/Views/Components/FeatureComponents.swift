@@ -46,8 +46,12 @@ struct StatTile: View {
 /// Status pill (leave/expense status colouring).
 struct StatusPill: View {
     let status: String
+    /// Text shown as written (e.g. "On probation", "CCP") instead of the capitalised status.
+    var label: String? = nil
+    /// A fixed colour instead of the status colour.
+    var tint: Color? = nil
     var body: some View {
-        Text(status.capitalized)
+        Text(label ?? status.capitalized)
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 10).padding(.vertical, 4)
             .lineLimit(1)
@@ -58,6 +62,7 @@ struct StatusPill: View {
             .overlay(Capsule().stroke(color.opacity(0.25), lineWidth: 1))
     }
     private var color: Color {
+        if let tint { return tint }
         switch status.uppercased() {
         case "APPROVED", "PAID": return Theme.success
         case "PENDING": return Theme.warning

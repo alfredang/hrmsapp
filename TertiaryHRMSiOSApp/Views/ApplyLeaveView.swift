@@ -33,6 +33,11 @@ struct ApplyLeaveView: View {
     @State private var submitError: LeaveSubmitError?
     @State private var done = false
     @State private var submittedAsNoPay = false
+    /// What the "Request submitted" alert says (the server's probation notice when it sent one).
+    @State private var doneMessage = ""
+    /// The signed-in person's `probation.restricted` (from /api/mobile/profile): leave and MC are
+    /// unpaid, so the server files this request as No Pay Leave. False on an older server.
+    @State private var onProbation = false
     /// Intern picked MC → the request goes in as No Pay Leave with the MC attached.
     @State private var internSick = false
     /// The uploaded MC, reused if the request is resubmitted (no double upload).
@@ -94,6 +99,11 @@ struct ApplyLeaveView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         if let submitError { errorSection(submitError) }
 
+                        if onProbation {
+                            StatusBanner(kind: .notice, text: ProbationLeave.formNotice)
+                                .accessibilityIdentifier("applyLeave.probationNotice")
+                        }
+
                         field("Leave type") {
                             Picker("", selection: $typeId) {
                                 Text("Select…").tag("")
@@ -138,7 +148,7 @@ struct ApplyLeaveView: View {
                                 .tint(Theme.sky)
                         }
 
-                        PremierButton(title: internSick ? "Submit as No Pay Leave" : "Submit request",
+                        PremierButton(title: internSick || onProbation ? "Submit as No Pay Leave" : "Submit request",
                                       systemImage: "paperplane.fill",
                                       loading: submitting, enabled: !typeId.isEmpty,
                                       action: { submit() })
@@ -159,10 +169,10 @@ struct ApplyLeaveView: View {
             .alert("Request submitted", isPresented: $done) {
                 Button("Done") { dismiss() }
             } message: {
-                Text(submittedAsNoPay ? "Your No Pay Leave request was submitted for approval."
-                                      : "Your leave request was submitted for approval.")
+                Text(doneMessage)
             }
             .onAppear { defaultType(); loadHolidays(); applyPreviewSeed() }
+            .task { await loadProbation() }
             .onChange(of: typeId) { _ in
                 applyInternSickRule()
                 submitError = nil
@@ -278,6 +288,13 @@ struct ApplyLeaveView: View {
         return "\(r.calendarDays) calendar day\(r.calendarDays == 1 ? "" : "s") → \(r.workingDays) working day\(r.workingDays == 1 ? "" : "s")\(detail)"
     }
 
+    /// On probation? Then say so before the request is sent. A failed read or an older server
+    /// (no `probation`) leaves the form as it was.
+    private func loadProbation() async {
+        guard let p = try? await HRMSAPI.shared.profile().employee?.probation else { return }
+        onProbation = p.restricted
+    }
+
     /// Fetch the SG public-holiday keys for every year the range spans (once each).
     private func loadHolidays() {
         let cal = Calendar(identifier: .gregorian) // device time zone, same as the date pickers
@@ -335,10 +352,12 @@ struct ApplyLeaveView: View {
                         docUrl = uploaded.url; docName = uploaded.fileName
                     }
                 }
-                try await HRMSAPI.shared.applyLeave(leaveTypeId: sendTypeId, startDate: s, endDate: e,
-                                                    dayType: dt, reason: sendReason,
-                                                    documentUrl: docUrl, documentFileName: docName)
-                submittedAsNoPay = asNoPay || internSick || isNoPay
+                let result = try await HRMSAPI.shared.applyLeave(leaveTypeId: sendTypeId, startDate: s, endDate: e,
+                                                                 dayType: dt, reason: sendReason,
+                                                                 documentUrl: docUrl, documentFileName: docName)
+                // The server may file it as No Pay Leave itself (an intern's MC, or on probation).
+                submittedAsNoPay = asNoPay || internSick || isNoPay || result.convertedToNpl
+                doneMessage = result.message(asNoPay: submittedAsNoPay)
                 submitting = false; done = true
                 CalendarAutoSync.shared.kick()
             } catch let err as LeaveSubmitError {

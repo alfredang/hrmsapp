@@ -30,6 +30,23 @@ enum Fmt {
 
     static func ymdDate(_ s: String) -> Date? { ymd.date(from: s) }
 
+    private static let dayUTC: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_GB")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "d MMM yyyy"
+        return f
+    }()
+
+    /// A plain calendar day ("2026-10-07") as "7 Oct 2026", the same wherever the phone is (the
+    /// server's `prettyDay`). nil or empty → "—"; a full timestamp falls back to `date`.
+    static func day(_ ymdString: String?) -> String {
+        guard let s = ymdString, !s.isEmpty else { return "—" }
+        if s.count == 10, let d = ymd.date(from: s) { return dayUTC.string(from: d) }
+        return date(s)
+    }
+
     static func parse(_ iso: String) -> Date? {
         isoFull.date(from: iso) ?? isoPlain.date(from: iso) ?? ymd.date(from: iso)
     }

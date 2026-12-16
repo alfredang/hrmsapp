@@ -256,6 +256,9 @@ struct Employee: Codable, Identifiable {
     let startDate: String?
     /// Approvers only: true for an intern. nil for everyone else and on an older server.
     var intern: Bool? = nil
+    /// Admins only (web 16 Dec 2026): probation and CCP. nil for everyone else and on an older server.
+    var probation: Probation? = nil
+    var ccp: Ccp? = nil
 }
 
 extension Employee {
@@ -619,6 +622,9 @@ struct EmployeeProfile: Codable {
     var workingDays: [String]? = nil
     var offDays: [String]? = nil
     var officeHours: String? = nil
+    /// Probation and CCP (web 16 Dec 2026; absent on an older server). See `ProbationModels.swift`.
+    var probation: Probation? = nil
+    var ccp: Ccp? = nil
 
     /// The rows of My Profile → Work Schedule (the web WorkScheduleCard), or nil on a server that
     /// sends no schedule. Day names come from the server, else from `workdays`.

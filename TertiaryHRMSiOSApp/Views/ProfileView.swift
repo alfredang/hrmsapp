@@ -29,6 +29,17 @@ struct ProfileView: View {
                                 detail("Employment", e.employmentType.capitalized)
                             }
                             if let rows = e.workSchedule { workScheduleCard(rows) }
+                            // Probation (staff, not interns or the directors) and CCP (16 Dec 2026).
+                            if let p = e.probation, p.showsSection {
+                                Card { PeriodStatusBlock(probation: p, id: "profile.probation") }
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityIdentifier("profile.probation")
+                            }
+                            if let c = e.ccp, c.ccp {
+                                Card { PeriodStatusBlock(ccp: c, id: "profile.ccp") }
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityIdentifier("profile.ccp")
+                            }
                             Card {
                                 detail("Nationality", e.nationality)
                                 detail("Gender", e.gender.capitalized)

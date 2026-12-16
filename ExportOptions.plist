@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Export an App Store build for upload via altool (manual signing). -->
+	<!-- Export an App Store build for upload via altool (manual signing).
+	     Certificate F898BZM6LL (Apple Distribution, made through the API on 16 Dec 2026, by SHA-1 because the old
+	     one of the same name is in a keychain that no longer opens); its key is in tia-signing.keychain-db. -->
 	<key>method</key>
 	<string>app-store</string>
 	<key>teamID</key>
@@ -10,11 +12,11 @@
 	<key>signingStyle</key>
 	<string>manual</string>
 	<key>signingCertificate</key>
-	<string>Apple Distribution: Alfred Ang</string>
+	<string>D80A742FBC9E624C70CD20DB3CBC9713F27EEB3E</string>
 	<key>provisioningProfiles</key>
 	<dict>
 		<key>com.tertiaryinfotech.hrportal</key>
-		<string>HRMS App Store API</string>
+		<string>HRMS App Store 2026-12</string>
 	</dict>
 	<key>destination</key>
 	<string>export</string>

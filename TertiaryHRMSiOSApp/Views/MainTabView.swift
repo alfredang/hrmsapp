@@ -106,6 +106,7 @@ struct MainTabView: View {
                 case "about": AboutView()
                 case "leavesummary": LeaveSummaryView()
                 case "records": EmployeeRecordsView(employee: PreviewData.employees.employees[0])
+                case "records-probation": EmployeeRecordsView(employee: PreviewData.employees.employees[4])
                 case "leave": LeaveView()
                 case "payslips": PayslipsView()
                 case "cpfsubmissions": CpfSubmissionsView()

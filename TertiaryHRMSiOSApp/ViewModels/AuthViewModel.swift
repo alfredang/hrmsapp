@@ -97,6 +97,14 @@ final class AuthViewModel: ObservableObject {
     /// and wages). The server enforces it too (403; `cpfSubmission` null for staff).
     var showsCpfSubmissions: Bool { !isTrainerView && (showsAdmin || showsAccountant) }
 
+    /// Pass / Fail a probation and tick CCP (Team → person): role ADMIN only, as the server checks
+    /// (`session.user.role === "ADMIN"`; HR and managers are refused), and never in a role preview.
+    var decidesProbation: Bool { showsAdmin && Self.isAdminRole(user) }
+    nonisolated static func isAdminRole(_ user: SessionUser?) -> Bool {
+        guard let user else { return false }
+        return user.primaryRole.uppercased() == "ADMIN" || (user.roles ?? []).contains { $0.uppercased() == "ADMIN" }
+    }
+
     /// Apply the server's `canManageTrainers`; a view that is no longer allowed falls back to "mine".
     func applyTrainerCapability(_ can: Bool) {
         canManageTrainers = can
