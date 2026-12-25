@@ -387,10 +387,19 @@ struct AboutView: View {
                     Card {
                         HStack(spacing: 14) {
                             ZStack {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.brand)
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(LinearGradient(colors: [Color(red: 13/255, green: 62/255, blue: 145/255),
+                                                                  Color(red: 10/255, green: 45/255, blue: 111/255)],
+                                                         startPoint: .top, endPoint: .bottom))
                                     .frame(width: 56, height: 56)
-                                Image(systemName: "person.2.fill").font(.title2.weight(.bold)).foregroundStyle(.white)
+                                // The app icon's lettering (scripts/make_app_icon.swift).
+                                VStack(spacing: 2) {
+                                    Text("TIA").font(.custom("Helvetica-Bold", fixedSize: 20))
+                                    Text("HRMS").font(.custom("Helvetica-Bold", fixedSize: 9.5)).kerning(1.5)
+                                }
+                                .foregroundStyle(.white)
                             }
+                            .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("TIA HRMS").font(.headline).foregroundStyle(Theme.ink)
                                 Text("Leave, MC, claims, payslips, timesheets and approvals for Tertiary Infotech Academy staff and interns.")
@@ -404,6 +413,14 @@ struct AboutView: View {
                             Text("Tertiary Infotech Academy Pte Ltd").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                             Link("tertiaryinfotech.com", destination: URL(string: "https://www.tertiaryinfotech.com")!)
                                 .font(.subheadline).tint(Theme.sky)
+                            // The company pages, which every release must link from inside the app.
+                            HStack(spacing: 18) {
+                                Link("Privacy", destination: URL(string: "https://www.tertiaryinfotech.com/privacy")!)
+                                    .accessibilityIdentifier("about.privacy")
+                                Link("Terms", destination: URL(string: "https://www.tertiaryinfotech.com/terms")!)
+                                    .accessibilityIdentifier("about.terms")
+                            }
+                            .font(.subheadline).tint(Theme.sky)
                         }
                     }
                     Card {

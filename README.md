@@ -132,7 +132,7 @@ TertiaryHRMSiOSApp/
 │  ├─ ViewModels/              # AuthViewModel
 │  ├─ Views/                   # Login + tabbed feature screens
 │  └─ Support/                 # Info.plist, PrivacyInfo.xcprivacy
-├─ scripts/                    # Premier Blue icon + screenshot framer
+├─ scripts/                    # App icon generator + screenshot framer
 ├─ .claude/skills/             # app-store-submission, ios-auto-release, mobile-ios-design, ipados-design-guidelines
 └─ .agents/skills/             # the same skills for other coding agents (org-credentials.env stays local)
 ```
@@ -140,7 +140,7 @@ TertiaryHRMSiOSApp/
 ## App Store
 
 Bundle id `com.tertiaryinfotech.hrportal` → the existing **Tertiary HRMS** App Store record
-(ASC app `6759821144`). **Status: v1.26 (build 60 — Month for pay adds Time Off and Clock In/Out days, and the balance left today under each leave card with how it is worked out) is the released version; v1.27 (build 61 — probation status and dates, CCP, leave filed as No Pay Leave during probation, admin Pass / Fail and CCP tick on a person's page) was submitted for review on 2026-12-16 and is WAITING_FOR_REVIEW:
+(ASC app `6759821144`). **Status: v1.27 (build 61 — probation status and dates, CCP, leave filed as No Pay Leave during probation) is the released version; v1.28 (build 62 — new app icon matching the TIA LMS app, Privacy and Terms links on About) was submitted for review on 2026-12-26 and is WAITING_FOR_REVIEW:
 [apps.apple.com/sg/app/tertiary-hrms/id6759821144](https://apps.apple.com/sg/app/tertiary-hrms/id6759821144).** Submission is automated via the bundled `app-store-submission` skill and
 its bundled `asc_submit.py` (App Store Connect API); `ios-auto-release` wires up CI/CD for
 future builds. Credentials live in a gitignored `.env`; the `.p8` key never enters the repo.

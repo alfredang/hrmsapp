@@ -18,7 +18,7 @@ dark: #030712 page, #111827 cards, #F9FAFB text. The semantic tokens in `Theme.s
 (`Color(light:dark:)`), so screens need no per-appearance code: always use them, never a raw hex or `.white` text on
 the page surface. Brand tokens (`navy950`, `royal600`, `gold`) are fixed: use them for fills and for text on a fixed
 fill (white on royal, navy on gold). Check a new screen in both appearances (`-uiPreview -hrms_appearance dark`).
-App icon (since 1.15): saturated premium-blue master `../../tertiary/tia-hrms-brand/icon-1024.png` (generator `scripts/make_app_icon.swift`), shared with Android.
+App icon (since 1.28, Alfred, 26 Dec 2026): "TIA" over "HRMS" in white on the deep-blue gradient, the same design as the TIA LMS app (`../tiapeiapp/scripts/make_icon.swift`). Master `~/projects/tertiary/tia-hrms-brand/icon-1024.png`, generator `scripts/make_app_icon.swift`, shared with Android. The people-and-check icon is retired.
 **This app is the design reference the Android app mirrors 1:1** — follow Apple HIG and the
 `mobile-ios-design` skill for new screens.
 

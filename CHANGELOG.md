@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.28] — 2026-12-26 (build 62; 1.27 build 61 is live)
+**What's New (user-facing):**
+> New app icon, matching the TIA LMS app. The About page now links to the privacy policy and terms.
+
+Status (26 Dec 2026): build 62 VALID, attached, submitted (review submission 5fdfd636): WAITING_FOR_REVIEW; 1.27 (61) is what the store serves. What's New and review notes updated; demo login checked on production. Tests: 121 unit (1 skipped: calendar access), 27 UI, all passing (simulator iPhone 17 Pro, iOS 26.5). A development-signed build 62 (profile "HRMS Dev 2026-12") installed and launched on the iPhone, no crash log.
+- **App icon** (Alfred, 26 Dec 2026: "same as the TIA LMS app"): white "TIA" over "HRMS" on the deep-blue gradient #0D3E91 → #0A2D6F, drawn by `scripts/make_app_icon.swift` with the TIA LMS generator's font, sizes and positions. Replaces the people-and-check icon. The app name stays TIA HRMS (home screen and App Store).
+- **About**: the emblem follows the new icon; Privacy and Terms links (`about.privacy`, `about.terms`).
+
 ## [1.27] — 2026-12-16 (build 61; 1.26 build 60 is live)
 **What's New (user-facing):**
 > Staff on probation now see their probation status, dates and what it means in My Profile, and the leave form says before you submit that leave and MC are filed as No Pay Leave during probation. Staff on the Career Conversion Programme (CCP) see its dates too. Admins: Team shows who is on probation or on CCP, and each person's page has a Probation and CCP card where you can pass or fail a probation and tick CCP.
