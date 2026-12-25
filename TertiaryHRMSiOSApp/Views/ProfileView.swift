@@ -24,8 +24,11 @@ struct ProfileView: View {
                                 detail("Employee ID", e.employeeId)
                                 detail("Email", e.email)
                                 detail("Phone", e.phone ?? "—")
-                                detail("Position", e.position ?? "—")
+                                detail("Job title", e.position ?? "—")
                                 detail("Department", e.department ?? "—")
+                                if let m = e.managers, !m.isEmpty {
+                                    detail(MyEmployment.managerLabel(m), m.joined(separator: ", "))
+                                }
                                 detail("Employment", e.employmentType.capitalized)
                             }
                             if let rows = e.workSchedule { workScheduleCard(rows) }
@@ -39,6 +42,9 @@ struct ProfileView: View {
                                 Card { PeriodStatusBlock(ccp: c, id: "profile.ccp") }
                                     .accessibilityElement(children: .contain)
                                     .accessibilityIdentifier("profile.ccp")
+                            }
+                            if let items = e.jobResponsibilities, !items.isEmpty {
+                                JobResponsibilitiesCard(title: nil, items: items)
                             }
                             Card {
                                 detail("Nationality", e.nationality)

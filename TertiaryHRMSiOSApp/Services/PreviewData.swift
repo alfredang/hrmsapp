@@ -38,11 +38,22 @@ enum PreviewData {
             SummaryStat(label: "No-pay leave taken", value: "2 days", hint: "11 of 14 left"),
         ],
         trainerKpis: previewIntern || previewStaff ? nil
-            : TrainerKpis(total: 128, aclp: 74, nonAclp: 54)) }
+            : TrainerKpis(total: 128, aclp: 74, nonAclp: 54),
+        employment: previewIntern || previewStaff ? employment : nil) }
+
+    static let responsibilities = ["Plan and run the monthly class schedule", "Prepare course materials and attendance records",
+                                   "Answer learner questions before and after class"]
+    static var employment: MyEmployment {
+        MyEmployment(employeeId: previewIntern ? "I0021" : "E0007", startDate: previewIntern ? "1 Apr 2026" : "7 Oct 2026",
+                     employmentType: previewIntern ? "Intern" : "Full Time", department: "Training",
+                     managers: ["Mei Ling Goh"], position: previewIntern ? "Training Intern" : "Training Executive",
+                     responsibilities: responsibilities)
+    }
 
     /// The accountant preview of an approver: the summary plus the finance tiles.
     static func summary(view: String) -> DashboardSummary {
         var s = summary
+        s.employment = employment
         if view == "accountant" {
             s.financeKpis = FinanceKpis(pendingClaims: 2, pendingClaimsAmount: 486.40, incomeMonth: 182_400,
                                         incomeYtd: 2_104_900, expensesMonth: 141_250, expensesYtd: 1_688_300,
@@ -400,7 +411,8 @@ enum PreviewData {
         workdays: [1, 2, 3, 4, 5], workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri"], offDays: ["Sat", "Sun"],
         officeHours: "9am to 6pm",
         probation: previewStaff ? probationOn : probationExempt,
-        ccp: previewStaff ? ccpActive : ccpOff)) }
+        ccp: previewStaff ? ccpActive : ccpOff,
+        managers: ["Mei Ling Goh"], jobResponsibilities: responsibilities)) }
 
     // MARK: Public holidays
     static func holidays(_ year: Int) -> [PublicHoliday] {

@@ -21,12 +21,15 @@ struct DashboardSummary: Codable {
     var financeKpis: FinanceKpis? = nil
     /// Trainer Admins only: trainer counts (all / ACLP / non-ACLP).
     var trainerKpis: TrainerKpis? = nil
+    /// The person's own employment details and job responsibilities (web 26 Dec 2026): staff, interns and
+    /// accountants, and an admin previewing them. nil on an older server.
+    var employment: MyEmployment? = nil
 
     var showsTrainers: Bool { canManageTrainers ?? false }
 
     enum CodingKeys: String, CodingKey {
         case name, role, isAdmin, alAvailable, mcAvailable, otRemaining, expenseYtd, pendingLeaves, pendingClaims,
-             canManageTrainers, leaveSummary, financeKpis, trainerKpis
+             canManageTrainers, leaveSummary, financeKpis, trainerKpis, employment
     }
 }
 
@@ -48,6 +51,7 @@ extension DashboardSummary {
         leaveSummary = (try? c.decodeIfPresent([SummaryStat].self, forKey: .leaveSummary)) ?? nil
         financeKpis = (try? c.decodeIfPresent(FinanceKpis.self, forKey: .financeKpis)) ?? nil
         trainerKpis = (try? c.decodeIfPresent(TrainerKpis.self, forKey: .trainerKpis)) ?? nil
+        employment = (try? c.decodeIfPresent(MyEmployment.self, forKey: .employment)) ?? nil
     }
 }
 
@@ -625,6 +629,9 @@ struct EmployeeProfile: Codable {
     /// Probation and CCP (web 16 Dec 2026; absent on an older server). See `ProbationModels.swift`.
     var probation: Probation? = nil
     var ccp: Ccp? = nil
+    /// Manager(s) and job responsibilities (web 26 Dec 2026; absent on an older server).
+    var managers: [String]? = nil
+    var jobResponsibilities: [String]? = nil
 
     /// The rows of My Profile → Work Schedule (the web WorkScheduleCard), or nil on a server that
     /// sends no schedule. Day names come from the server, else from `workdays`.
@@ -639,7 +646,7 @@ struct EmployeeProfile: Codable {
             return s
         }
         return [
-            ("Title", text(position), "briefcase"),
+            ("Job title", text(position), "briefcase"),
             ("Department", text(department), "building.2"),
             ("Working hours", text(officeHours ?? "9am to 6pm"), "clock"),
             ("Working days", working.isEmpty ? "None" : working.joined(separator: ", "), "calendar.badge.checkmark"),

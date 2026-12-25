@@ -99,6 +99,13 @@ struct DashboardView: View {
                             }
                         }
 
+                        // Own employment details and job responsibilities, before Quick actions as on the
+                        // web dashboard (Alfred, 26 Dec 2026). Never on the admin Home.
+                        if !admin, let e = s.employment {
+                            MyEmploymentCard(employment: e)
+                            JobResponsibilitiesCard(title: e.position, items: e.responsibilities ?? [])
+                        }
+
                         // Accountants: finance only, no quick actions (Alfred, 22 Nov 2026).
                         if !auth.showsAccountant { quickActions(isAdmin: admin) }
 

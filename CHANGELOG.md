@@ -1,10 +1,17 @@
 # Changelog
 
-## [1.28] — 2026-12-26 (build 62; 1.27 build 61 is live)
+## [1.28] — 2026-12-26 (build 63 replaces build 62; 1.27 build 61 is live)
 **What's New (user-facing):**
-> New app icon, matching the TIA LMS app. The About page now links to the privacy policy and terms.
+> Home now shows your employment details (employee ID, start date, employment type, department and manager) and your job responsibilities, and My Profile shows your manager and job responsibilities too. There is also a new app icon, matching the TIA LMS app, and the About page now links to the privacy policy and terms.
 
-Status (26 Dec 2026): build 62 VALID, attached, submitted (review submission 5fdfd636): WAITING_FOR_REVIEW; 1.27 (61) is what the store serves. What's New and review notes updated; demo login checked on production. Tests: 121 unit (1 skipped: calendar access), 27 UI, all passing (simulator iPhone 17 Pro, iOS 26.5). A development-signed build 62 (profile "HRMS Dev 2026-12") installed and launched on the iPhone, no crash log.
+### Build 63
+Status (26 Dec 2026): build 63 VALID, attached, submitted (review submission 54b60635): WAITING_FOR_REVIEW; build 62's submission (5fdfd636) cancelled. 1.27 (61) is what the store serves. What's New and review notes updated; demo login and the new fields checked on production first. Tests: 124 unit (1 skipped: calendar access), 27 UI, all passing (simulator iPhone 17 Pro, iOS 26.5). A development-signed build 63 installed and launched on the iPhone, no crash log.
+- **My Employment and Job Responsibilities on Home** (Alfred, 26 Dec 2026: web parity): two cards after the balances (or the finance rows for accountants) and before Quick actions, for staff, interns, accountants and an approver's View As previews, never on the admin Home. From `employment` on `/api/mobile/summary` (web 2860b12, optional: an older server shows no card). `Models/EmploymentModels.swift`, `Views/EmploymentViews.swift` (ids `employment.card`, `employment.responsibilities`).
+- **My Profile**: "Position" is now "Job title"; a Manager row and a Job Responsibilities card (`managers`, `jobResponsibilities` on `/api/mobile/profile`). Read only: an admin edits them on the web.
+- Tests: `EmploymentTests`; UI `testHomeFollowsRole` and `testApproverViewAsPreviewsRoles` now scroll to Quick actions, which sit below the new cards.
+
+### Build 62
+Status (26 Dec 2026): build 62 VALID, attached, submitted (review submission 5fdfd636), then replaced by build 63; 1.27 (61) is what the store serves. What's New and review notes updated; demo login checked on production. Tests: 121 unit (1 skipped: calendar access), 27 UI, all passing (simulator iPhone 17 Pro, iOS 26.5). A development-signed build 62 (profile "HRMS Dev 2026-12") installed and launched on the iPhone, no crash log.
 - **App icon** (Alfred, 26 Dec 2026: "same as the TIA LMS app"): white "TIA" over "HRMS" on the deep-blue gradient #0D3E91 → #0A2D6F, drawn by `scripts/make_app_icon.swift` with the TIA LMS generator's font, sizes and positions. Replaces the people-and-check icon. The app name stays TIA HRMS (home screen and App Store).
 - **About**: the emblem follows the new icon; Privacy and Terms links (`about.privacy`, `about.terms`).
 

@@ -594,9 +594,12 @@ final class NeatUITests: XCTestCase {
         let intern = launch(["-uiPreviewIntern"])
         XCTAssertTrue(intern.buttons["home.clock.punch"].waitForExistence(timeout: 10))
         XCTAssertTrue(intern.buttons["home.apply.MC"].exists)
-        XCTAssertTrue(intern.buttons["home.action.mytimesheet"].exists)
         XCTAssertFalse(intern.buttons["home.kpi.staff"].exists)
         snap(intern, "home-intern")
+        // Quick actions sit under My Employment and Job Responsibilities (26 Dec 2026): scroll to them.
+        let timesheet = intern.buttons["home.action.mytimesheet"]
+        for _ in 0..<6 where !timesheet.exists { intern.swipeUp(velocity: .slow) }
+        XCTAssertTrue(timesheet.exists)
         intern.terminate()
 
         let staff = launch(["-uiPreviewStaff"])
@@ -605,6 +608,17 @@ final class NeatUITests: XCTestCase {
         XCTAssertFalse(staff.buttons["home.clock.punch"].exists)
         XCTAssertFalse(staff.buttons["home.action.clock"].exists)
         snap(staff, "home-staff")
+        // My Employment, then Job Responsibilities, before Quick actions (26 Dec 2026).
+        let duty = staff.staticTexts["Answer learner questions before and after class"]
+        for _ in 0..<4 where !duty.exists || !duty.isHittable { staff.swipeUp(velocity: .slow) }
+        XCTAssertTrue(duty.isHittable)
+        let card = staff.descendants(matching: .any)["employment.card"]
+        XCTAssertTrue(card.exists)
+        XCTAssertTrue(staff.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'E0007'")).firstMatch.exists)
+        XCTAssertLessThan(card.frame.minY, duty.frame.minY)
+        XCTAssertLessThan(duty.frame.minY, staff.staticTexts["Quick actions"].frame.minY)
+        snap(staff, "home-staff-employment")
+        for _ in 0..<5 where !staff.buttons["home.profile"].isHittable { staff.swipeDown() }
         staff.buttons["home.profile"].tap()
         XCTAssertTrue(staff.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5))
         staff.terminate()
@@ -615,6 +629,7 @@ final class NeatUITests: XCTestCase {
         XCTAssertFalse(admin.buttons["home.clock.punch"].exists)
         XCTAssertFalse(admin.buttons["home.apply.MC"].exists)
         XCTAssertFalse(admin.buttons["home.analytics"].exists)
+        XCTAssertFalse(admin.descendants(matching: .any)["employment.card"].exists, "not on the admin Home")
         snap(admin, "home-admin")
     }
 
@@ -640,8 +655,12 @@ final class NeatUITests: XCTestCase {
         let punch = app.buttons["home.clock.punch"]
         XCTAssertTrue(punch.waitForExistence(timeout: 10))
         XCTAssertFalse(punch.isEnabled, "no real punch while previewing")
-        XCTAssertTrue(app.buttons["home.action.mytimesheet"].exists)
         snap(app, "viewas-intern")
+        // Quick actions sit under My Employment and Job Responsibilities (26 Dec 2026): scroll to them.
+        let timesheet = app.buttons["home.action.mytimesheet"]
+        for _ in 0..<6 where !timesheet.exists { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(timesheet.exists)
+        for _ in 0..<6 where !app.buttons["home.viewAs"].isHittable { app.swipeDown(velocity: .slow) }
 
         app.buttons["home.viewAs"].tap(); app.buttons["viewAs.accountant"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.finance.income"].waitForExistence(timeout: 10))

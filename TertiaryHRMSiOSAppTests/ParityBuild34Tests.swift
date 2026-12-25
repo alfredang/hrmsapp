@@ -357,7 +357,7 @@ final class ParityBuild34Tests: XCTestCase {
         let e = try XCTUnwrap(JSONDecoder().decode(ProfileResponse.self, from: data(body)).employee)
         XCTAssertEqual(e.workdays, [1, 2, 3, 4])
         let rows = try XCTUnwrap(e.workSchedule)
-        XCTAssertEqual(rows.map { $0.label }, ["Title", "Department", "Working hours", "Working days", "Off days"])
+        XCTAssertEqual(rows.map { $0.label }, ["Job title", "Department", "Working hours", "Working days", "Off days"])
         XCTAssertEqual(rows.map { $0.value }, ["Trainer", "Training", "9am to 6pm", "Mon, Tue, Wed, Thu", "Fri, Sat, Sun"])
     }
 
