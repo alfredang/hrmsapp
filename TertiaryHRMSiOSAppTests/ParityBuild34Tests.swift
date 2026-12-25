@@ -84,7 +84,7 @@ final class ParityBuild34Tests: XCTestCase {
         XCTAssertEqual(entry("Annual Leave").resolvedCategory, "ANNUAL_LEAVE")
         XCTAssertEqual(entry("Medical Leave").resolvedCategory, "MEDICAL_LEAVE")
         XCTAssertEqual(entry("No Pay Leave").resolvedCategory, "NO_PAY_LEAVE")
-        XCTAssertEqual(entry("Childcare Leave").resolvedCategory, "OTHER_LEAVE")
+        XCTAssertEqual(entry("Compassionate Leave").resolvedCategory, "OTHER_LEAVE")
         XCTAssertEqual(entry("Annual Leave", category: "OTHER_LEAVE").resolvedCategory, "OTHER_LEAVE", "the server's category wins")
         XCTAssertNil(entry(nil).resolvedCategory)
     }

@@ -172,7 +172,6 @@ enum HRMSCalendarSync {
         if t.contains("annual") { return "AL" }
         if t.contains("medical") || t.contains("sick") || t == "mc" { return "MC" }
         if t.contains("no pay") || t.contains("unpaid") || t == "npl" { return "NPL" }
-        if t.contains("childcare") { return "CCL" }
         if t.contains("compassionate") { return "CL" }
         if t.contains("lieu") { return "Off in lieu" }
         return type!
