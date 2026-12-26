@@ -9,7 +9,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.28"
-    CURRENT_PROJECT_VERSION: "63"
+    CURRENT_PROJECT_VERSION: "64"
     SWIFT_VERSION: "5.0"
     # Google Sign-In (native, ASWebAuthenticationSession + PKCE).
     # Paste the "iOS" OAuth client id from Google Cloud Console here; the URL scheme
@@ -35,7 +35,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"   # iPhone only
+        TARGETED_DEVICE_FAMILY: "1,2"   # iPhone and iPad
         SUPPORTS_MACCATALYST: NO
         # Push notifications (APNs). Debug builds get development tokens, Release production.
         CODE_SIGN_ENTITLEMENTS: TertiaryHRMSiOSApp/Support/TertiaryHRMSiOSApp.entitlements
@@ -62,7 +62,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tertiaryinfotech.hrportal.tests
         GENERATE_INFOPLIST_FILE: YES
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TertiaryHRMSiOSApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TertiaryHRMSiOSApp"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
@@ -79,5 +79,5 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tertiaryinfotech.hrportal.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         TEST_TARGET_NAME: TertiaryHRMSiOSApp

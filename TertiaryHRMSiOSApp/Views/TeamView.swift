@@ -43,6 +43,7 @@ struct TeamView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }

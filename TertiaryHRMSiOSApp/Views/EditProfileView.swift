@@ -74,6 +74,7 @@ struct EditProfileView: View {
                                       loading: saving, enabled: canSave, action: save)
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
@@ -189,6 +190,7 @@ struct ChangePasswordView: View {
                                       loading: saving, enabled: canSave, action: save)
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .scrollDismissesKeyboard(.interactively)
             }

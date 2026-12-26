@@ -64,6 +64,14 @@ extension View {
     }
 }
 
+extension View {
+    /// iPad: keep a screen's content in a centred column instead of stretching across the display.
+    /// No effect on iPhone, which is narrower than the column.
+    func readableColumn() -> some View {
+        frame(maxWidth: Theme.readableWidth).frame(maxWidth: .infinity)
+    }
+}
+
 /// A large, branded primary button (≥56pt) with a working spinner.
 struct PremierButton: View {
     let title: String

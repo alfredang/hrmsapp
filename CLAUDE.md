@@ -6,7 +6,7 @@ Guidance for Claude Code when working in this repository.
 
 **TIA HRMS — native iOS app** (Swift + SwiftUI, MVVM; home-screen name **TIA HRMS** since v1.14, formerly "Tertiary HRMS"). The App Store build of Tertiary
 Infotech Academy's HR Management System, **rebuilt fully native — no Capacitor, no WebView**.
-Deployment target **iOS 16**, **iPhone only**. **Appearance (Alfred, 19 Nov 2026, v1.17; replaces the one-light-theme rule of 10 Nov)**:
+Deployment target **iOS 16**, **iPhone and iPad** (iPad since 1.28 build 64, 26 Dec 2026). **Appearance (Alfred, 19 Nov 2026, v1.17; replaces the one-light-theme rule of 10 Nov)**:
 Light, Dark or System, chosen only in **My Profile → Appearance** (`Theme/Appearance.swift`: `Appearance`,
 `AppearanceStore`, `AppearanceCard`). Default System; `angch@` and `tansc@` start on Light
 (`Appearance.lightDefaultEmails`, applied after sign-in when nothing is saved). Saved per device in UserDefaults
@@ -152,6 +152,9 @@ This native app is a **client of the existing HRMS web backend** — it has no d
 - **Accounting module** entirely (bank-statement import, transaction dedupe, reconciliation, income/expense tracking) — finance/back-office only, not part of the mobile employee experience.
 - **Admin authoring/management** flows that are heavy form/desktop work (creating employees, generating payroll, editing company settings, credential management, email templates). Approvals counts are surfaced on the dashboard, but bulk admin is done on the web.
 - **Woods Square building access** — not part of the mobile employee experience (product decision).
+
+## iPad (1.28 build 64, 26 Dec 2026, WAITING_FOR_REVIEW, replaced build 63)
+Universal (`TARGETED_DEVICE_FAMILY "1,2"`); iPad allows all orientations (`UISupportedInterfaceOrientations~ipad`), iPhone stays portrait. Same tabs and roles (iPadOS draws them at the top). Every `ScrollView`'s content ends with `.readableColumn()` (`Theme.readableWidth` 700, no effect on iPhone): add it to new screens. On-screen device names use `Theme.deviceName`. Installed on Alfred's iPad "AA" (UDID 00008122-001C41A922B9801C) with profile "HRMS Dev 2026-12" (`xcodebuild … CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development"` after unlocking `tia-signing.keychain-db`), so development signing works again. An App Store upload of a universal build needs iPad screenshots, and iPad support cannot be withdrawn once released. Store screenshots: `screenshots/ipad/` (2064x2752, set `APP_IPAD_PRO_3GEN_129`, `-uiPreview` data). UI tests reach tabs through `tab(app, name)` (iPad tabs are not a `TabBar`); test simulators "TIA HRMS iPad Pro 13" (windowing off) and "TIA HRMS iPad Air 11".
 
 ## 1.26 build 60 (2 Dec 2026, WAITING_FOR_REVIEW, replaced build 59; 1.25 build 58 is live): balance today on Month for pay
 - Each leave card on Team → person → Month for pay shows **Balance today** and how it is worked out (`PayMonthSummary.Balances`, lenient decode; web 5d96bbc `balances`), same text as the web card. Hints "Taken this month (paid / deducted)". Test `testPayMonthShowsBalancesAndHowTheyAreWorkedOut`. Android 1.32 (53) mirrors it.

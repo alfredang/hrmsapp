@@ -6,7 +6,7 @@
 
 **Native SwiftUI client for the Tertiary Infotech Academy HR Management System.**
 
-A fully native iPhone app (no Capacitor, no WebView) that signs employees in and pulls their HR
+A fully native iPhone and iPad app (no Capacitor, no WebView) that signs employees in and pulls their HR
 data live from the company's HRMS backend on Coolify.
 
 <a href="https://apps.apple.com/sg/app/tertiary-hrms/id6759821144">
@@ -68,7 +68,7 @@ business rules locally; the server remains the single source of truth.
 | 🧾 **Payslips** | Personal payslips, each showing **gross pay**, any **payback added back** (off days worked), **No Pay Leave** deducted (MC too for interns), **CPF (Employee)**, **CPF (Employer)** paid by the company and **Total CPF** (interns: "CPF: None", a flat salary), and the **take-home pay**, in S$; tap one for the same figures above a native **PDFKit** viewer of the authenticated PDF. **Admins and accountants** also get **CPF Submissions** (top of Payslips and More → Finance): the company's monthly CPF EZPay statements, latest first, each opening in the same viewer with Share to save or send it; and a **CPF statement** button on each payslip built from one. Staff and interns never see either (each statement lists everyone's NRIC and wages; the server enforces it too) |
 | 💳 **Expenses** | Personal expense claims with status and approved totals, plus **submit a claim with a receipt photo** (camera or library) |
 | 📅 **Calendar** | Planner-app layout: Month / List, Monday-first grid with adjacent-month days greyed, chips + "+N", today circled, every SG public holiday on a grey cell with its name, the selected day's agenda below; refresh button + "Synced h:mm". **Staff and interns see only their own leave, MC, No Pay Leave and time off plus the holidays** ("My leave and holidays"; enforced by the server since 22 Nov 2026). Admins get *Everyone / Only me* and **Leave shown for**: Everyone or one active staff member or intern (grouped, with leave counts). **Accountants** (Income tab in its place) and the **Trainer Admin view** have no calendar. |
-| 📆 **iPhone Calendar sync** | One-way EventKit sync (like the Planner app) of your approved leave, MC and time off — optionally public holidays and, for admins, team leave — into the iPhone calendars you tick; runs at launch, on return, after applying/approving, on calendar changes and every 2 min; only touches events carrying its `HRMS id:` marker |
+| 📆 **iPhone / iPad Calendar sync** | One-way EventKit sync (like the Planner app) of your approved leave, MC and time off — optionally public holidays and, for admins, team leave — into the device calendars you tick; runs at launch, on return, after applying/approving, on calendar changes and every 2 min; only touches events carrying its `HRMS id:` marker |
 | ⏱️ **Clock In / Out** | One-tap **clock in / out** with a live elapsed timer and a monthly daily check-in/out history with total hours — an open punch shows **hours so far** today, or **"No clock-out"** for an earlier day |
 | 🗂️ **Timesheet** (interns and accountants) | Interns and accountants who must clock in: their own days and hours per month (accountants keep Off In Lieu too). Approvers: one Timesheet screen — missing-punch and Off In Lieu approvals plus every intern's days worked + total hours per month, drilling into their daily history. Staff log weekend / PH work under **Off In Lieu** |
 | 📇 **Trainer contacts** (everyone, More → People) | Trainer contact list for every staff member and intern: search, then email / call / WhatsApp — `GET /api/mobile/trainers/contacts` (no NRIC) |
@@ -96,7 +96,7 @@ business rules locally; the server remains the single source of truth.
   writes — apply-leave, claims, clock, approvals, profile — plus PDF download) over a shared cookie store.
 - **System frameworks only** — SwiftUI, Foundation/URLSession, PDFKit. No third-party dependencies.
 - **XcodeGen** project generation (`project.yml`); the `.xcodeproj` is gitignored.
-- iOS 16+, iPhone, portrait. **Appearance: Light, Dark or System** (My Profile → Appearance; default System, saved on the device). Light is the TIA premium-blue look (white cards on a pale blue surface, navy #0D1638 text, royal #2F5BE6 actions, gold #F5B83D as a sparing accent); Dark matches the web app's dark theme.
+- iOS 16+, iPhone (portrait) and iPad (all orientations, Split View). **Appearance: Light, Dark or System** (My Profile → Appearance; default System, saved on the device). Light is the TIA premium-blue look (white cards on a pale blue surface, navy #0D1638 text, royal #2F5BE6 actions, gold #F5B83D as a sparing accent); Dark matches the web app's dark theme.
 
 ## Build
 

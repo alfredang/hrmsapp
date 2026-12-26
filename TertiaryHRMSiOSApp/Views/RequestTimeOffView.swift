@@ -88,6 +88,7 @@ struct RequestTimeOffView: View {
                                       loading: submitting, action: submit)
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .scrollDismissesKeyboard(.interactively)
             }

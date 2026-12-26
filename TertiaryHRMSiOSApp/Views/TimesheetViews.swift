@@ -110,6 +110,7 @@ struct TimesheetAdminView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await loadAll() }
             }
@@ -232,6 +233,7 @@ struct MyTimesheetView: View {
                     .buttonStyle(.plain)
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()

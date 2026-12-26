@@ -99,7 +99,7 @@ struct AppearanceCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Appearance").font(.headline).foregroundStyle(Theme.ink)
-                Text("System follows your iPhone's light or dark setting. Your choice is saved on this device.")
+                Text("System follows your \(Theme.deviceName)'s light or dark setting. Your choice is saved on this device.")
                     .font(.footnote).foregroundStyle(Theme.mist)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -123,7 +123,7 @@ struct AppearanceCard: View {
                     }
                 }
                 if store.selection == .system {
-                    Text("Your iPhone is currently set to \(colorScheme == .dark ? "dark" : "light").")
+                    Text("Your \(Theme.deviceName) is currently set to \(colorScheme == .dark ? "dark" : "light").")
                         .font(.caption).foregroundStyle(Theme.mist)
                 }
             }

@@ -23,7 +23,7 @@ struct CalendarSyncSettingsView: View {
         GradientScreen {
             Form {
                 Section {
-                    Toggle("Sync to iPhone Calendar", isOn: $enabled).tint(Theme.premier)
+                    Toggle("Sync to \(Theme.deviceName) Calendar", isOn: $enabled).tint(Theme.premier)
                 } footer: {
                     Text("TIA HRMS adds your approved leave, MC and time off to the calendars you choose, and keeps them up to date. Your other events are never changed. To use a Google calendar, add the account in Settings ▸ Apps ▸ Calendar ▸ Calendar Accounts.")
                 }
@@ -80,7 +80,7 @@ struct CalendarSyncSettingsView: View {
             .scrollContentBackground(.hidden)
         }
         .brandBar()
-        .navigationTitle("iPhone Calendar")
+        .navigationTitle("\(Theme.deviceName) Calendar")
         .task { if enabled { await prepare() } }
         .onChange(of: enabled) { on in
             if on {

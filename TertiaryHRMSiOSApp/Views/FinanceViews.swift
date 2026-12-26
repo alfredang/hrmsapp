@@ -99,6 +99,7 @@ struct BankTransactionsView: View {
                                       path: direction == .credit ? "accounting/income-tracking" : "accounting/expense-tracking")
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }
@@ -199,6 +200,7 @@ struct BankStatementsView: View {
                         WebFooterLink(title: "Import a statement on the web", path: "accounting")
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }
@@ -285,6 +287,7 @@ struct ReconciliationView: View {
                         WebFooterLink(title: "Review or run a reconciliation on the web", path: "accounting/reconciliation")
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await loadRuns() }
             }

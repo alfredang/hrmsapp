@@ -62,6 +62,7 @@ struct NewClaimView: View {
                         .font(.caption2).foregroundStyle(Theme.ink.opacity(0.6))
                 }
                 .padding(20)
+                .readableColumn()
             }
             .scrollDismissesKeyboard(.interactively)
         }

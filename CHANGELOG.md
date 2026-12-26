@@ -1,8 +1,13 @@
 # Changelog
 
-## [1.28] — 2026-12-26 (build 63 replaces build 62; 1.27 build 61 is live)
+## [1.28] — 2026-12-26 (build 64 replaces build 63; 1.27 build 61 is live)
 **What's New (user-facing):**
-> Home now shows your employment details (employee ID, start date, employment type, department and manager) and your job responsibilities, and My Profile shows your manager and job responsibilities too. There is also a new app icon, matching the TIA LMS app, and the About page now links to the privacy policy and terms.
+> TIA HRMS now works on iPad, in portrait, landscape and Split View. Home now shows your employment details (employee ID, start date, employment type, department and manager) and your job responsibilities, and My Profile shows your manager and job responsibilities too. There is also a new app icon, matching the TIA LMS app, and the About page now links to the privacy policy and terms.
+
+### Build 64
+Status (26 Dec 2026): build 64 VALID, attached, submitted (review submission 93e4b2e0): WAITING_FOR_REVIEW; build 63's submission (54b60635) cancelled. 1.27 (61) is what the store serves. What's New updated, eight 13-inch iPad screenshots added (`screenshots/ipad/`), demo login checked on production. Tests: 124 unit (1 skipped: calendar access) and 27 UI on iPhone 17 Pro; on iPad Pro 13 (iOS 26.5, windowing off) all pass after the UI tests learned that iPad tabs are not a tab bar. A development-signed build 64 is installed on the iPad.
+- **iPad** (Alfred, 26 Dec 2026): universal app. iPad allows every orientation; iPhone stays portrait. Each screen's content sits in a centred 700 pt column (`readableColumn()`), and on-screen text says "iPad" on an iPad.
+
 
 ### Build 63
 Status (26 Dec 2026): build 63 VALID, attached, submitted (review submission 54b60635): WAITING_FOR_REVIEW; build 62's submission (5fdfd636) cancelled. 1.27 (61) is what the store serves. What's New and review notes updated; demo login and the new fields checked on production first. Tests: 124 unit (1 skipped: calendar access), 27 UI, all passing (simulator iPhone 17 Pro, iOS 26.5). A development-signed build 63 installed and launched on the iPhone, no crash log.

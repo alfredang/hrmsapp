@@ -86,6 +86,7 @@ struct TimeOffView: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
             .refreshable { await loadTeam() }
         }
@@ -126,6 +127,7 @@ struct TimeOffView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }

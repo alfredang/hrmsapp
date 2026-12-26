@@ -167,6 +167,7 @@ struct InternAttendanceDetailView: View {
                     AttendanceHistorySection(employeeId: row.id, title: "Daily history", month: $month)
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()

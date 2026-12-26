@@ -57,6 +57,7 @@ struct NotificationsView: View {
                             ForEach(store.items) { n in row(n) }
                         }
                         .padding(20)
+                        .readableColumn()
                     }
                     .refreshable { await store.refresh() }
                 }

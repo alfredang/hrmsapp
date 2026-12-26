@@ -41,6 +41,7 @@ struct LoginView: View {
                 Spacer(minLength: 24)
             }
             .frame(maxWidth: .infinity)
+            .readableColumn()
         }
         .scrollDismissesKeyboard(.interactively)
     }

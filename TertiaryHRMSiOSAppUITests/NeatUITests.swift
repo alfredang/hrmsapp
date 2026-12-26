@@ -17,6 +17,15 @@ final class NeatUITests: XCTestCase {
         return app
     }
 
+    /// A tab: the bottom bar on iPhone; on iPad the tabs sit at the top and are not a tab bar.
+    private func tab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return app.tabBars.buttons[name] }
+        // Cards can carry the same label ("Leave"), so only the top strip counts as a tab.
+        _ = app.buttons["More"].firstMatch.waitForExistence(timeout: 10)
+        return app.buttons.matching(identifier: name).allElementsBoundByIndex.first { $0.frame.minY < 90 }
+            ?? app.buttons["no-tab-\(name)"]
+    }
+
     private func snap(_ app: XCUIApplication, _ name: String) {
         let shot = XCUIScreen.main.screenshot()
         let a = XCTAttachment(screenshot: shot); a.name = name; a.lifetime = .keepAlways; add(a)
@@ -93,10 +102,9 @@ final class NeatUITests: XCTestCase {
     /// Only admins have the Team tab; staff and interns get SOP there, shown natively (22 Nov 2026).
     func testSopTabReplacesTeamForStaff() {
         let app = launch(["-uiPreviewStaff"])
-        let tabs = app.tabBars.firstMatch
-        XCTAssertTrue(tabs.buttons["SOP"].waitForExistence(timeout: 10))
-        XCTAssertFalse(tabs.buttons["Team"].exists, "staff do not see the full team")
-        tabs.buttons["SOP"].tap()
+        XCTAssertTrue(tab(app, "SOP").waitForExistence(timeout: 10))
+        XCTAssertFalse(tab(app, "Team").exists, "staff do not see the full team")
+        tab(app, "SOP").tap()
         // Every area starts collapsed (23 Nov 2026); tap one to open it.
         let area = app.buttons["sop.area.Human Resources"]
         XCTAssertTrue(area.waitForExistence(timeout: 10))
@@ -114,25 +122,23 @@ final class NeatUITests: XCTestCase {
 
         // Admins: Home / Calendar / Team / SOP / More, no Leave tab (25 Nov 2026).
         let admin = launch([])
-        let adminTabs = admin.tabBars.firstMatch
-        XCTAssertTrue(adminTabs.buttons["Team"].waitForExistence(timeout: 10))
-        XCTAssertTrue(adminTabs.buttons["SOP"].exists, "admins get SOP after Team")
-        XCTAssertFalse(adminTabs.buttons["Leave"].exists, "no Leave tab for admins")
-        XCTAssertLessThan(adminTabs.buttons["Team"].frame.minX, adminTabs.buttons["SOP"].frame.minX)
-        adminTabs.buttons["SOP"].tap()
+        XCTAssertTrue(tab(admin, "Team").waitForExistence(timeout: 10))
+        XCTAssertTrue(tab(admin, "SOP").exists, "admins get SOP after Team")
+        XCTAssertFalse(tab(admin, "Leave").exists, "no Leave tab for admins")
+        XCTAssertLessThan(tab(admin, "Team").frame.minX, tab(admin, "SOP").frame.minX)
+        tab(admin, "SOP").tap()
         XCTAssertTrue(admin.buttons["sop.area.Human Resources"].waitForExistence(timeout: 10))
         snap(admin, "admin-tabs-sop")
         admin.terminate()
 
         // Accountants get Expenses there instead (22 Nov 2026).
         let acc = launch(["-uiPreviewViewAs", "accountant"])
-        let accTabs = acc.tabBars.firstMatch
-        XCTAssertTrue(accTabs.buttons["Expenses"].waitForExistence(timeout: 10))
-        XCTAssertFalse(accTabs.buttons["SOP"].exists)
-        XCTAssertFalse(accTabs.buttons["Team"].exists)
-        XCTAssertTrue(accTabs.buttons["Income"].exists, "accountants: Income in Calendar's place")
-        XCTAssertFalse(accTabs.buttons["Calendar"].exists)
-        accTabs.buttons["Expenses"].tap()
+        XCTAssertTrue(tab(acc, "Expenses").waitForExistence(timeout: 10))
+        XCTAssertFalse(tab(acc, "SOP").exists)
+        XCTAssertFalse(tab(acc, "Team").exists)
+        XCTAssertTrue(tab(acc, "Income").exists, "accountants: Income in Calendar's place")
+        XCTAssertFalse(tab(acc, "Calendar").exists)
+        tab(acc, "Expenses").tap()
         XCTAssertTrue(acc.descendants(matching: .any)["finance.debit.total"].waitForExistence(timeout: 10))
     }
 
@@ -247,7 +253,6 @@ final class NeatUITests: XCTestCase {
 
     func testTrainerAdminViewAs() {
         let app = launch(["-uiPreviewViewAs", "trainer"])
-        let tabs = app.tabBars.firstMatch
         XCTAssertTrue(app.staticTexts["home.trainerAdmin.title"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons["home.kpi.aclp"].value as? String, "74")
         XCTAssertTrue(app.buttons["home.kpi.trainers"].exists)
@@ -255,17 +260,17 @@ final class NeatUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.trainerAdmin.directory"].exists)
         XCTAssertFalse(app.buttons["home.kpi.pending"].exists, "no admin tiles")
         XCTAssertFalse(app.staticTexts["Quick actions"].exists, "no quick actions")
-        XCTAssertTrue(tabs.buttons["Trainers"].exists)
-        XCTAssertTrue(tabs.buttons["SOP"].exists, "Trainer Admin view: SOP after Trainers (25 Nov 2026)")
-        XCTAssertFalse(tabs.buttons["Leave"].exists)
-        XCTAssertFalse(tabs.buttons["Team"].exists)
+        XCTAssertTrue(tab(app, "Trainers").exists)
+        XCTAssertTrue(tab(app, "SOP").exists, "Trainer Admin view: SOP after Trainers (25 Nov 2026)")
+        XCTAssertFalse(tab(app, "Leave").exists)
+        XCTAssertFalse(tab(app, "Team").exists)
         snap(app, "trainer-view-home")
 
-        tabs.buttons["Trainers"].tap()
+        tab(app, "Trainers").tap()
         XCTAssertTrue(app.buttons["trainers.kpi.all"].waitForExistence(timeout: 10))
         snap(app, "trainer-view-directory")
 
-        tabs.buttons["More"].tap()
+        tab(app, "More").tap()
         let viewAs = app.buttons["more.viewAs"]
         XCTAssertTrue(viewAs.waitForExistence(timeout: 10))
         XCTAssertEqual(viewAs.value as? String, "Trainer Admin")
@@ -277,20 +282,20 @@ final class NeatUITests: XCTestCase {
 
         viewAs.tap()
         app.buttons["viewAs.mine"].tap()
-        XCTAssertTrue(tabs.buttons["Team"].waitForExistence(timeout: 5))
-        XCTAssertTrue(tabs.buttons["SOP"].exists)
-        XCTAssertFalse(tabs.buttons["Leave"].exists, "no Leave tab for admins")
-        XCTAssertFalse(tabs.buttons["Trainers"].exists)
-        XCTAssertTrue(tabs.buttons["Home"].isSelected, "back to Home")
+        XCTAssertTrue(tab(app, "Team").waitForExistence(timeout: 5))
+        XCTAssertTrue(tab(app, "SOP").exists)
+        XCTAssertFalse(tab(app, "Leave").exists, "no Leave tab for admins")
+        XCTAssertFalse(tab(app, "Trainers").exists)
+        XCTAssertTrue(tab(app, "Home").isSelected, "back to Home")
         XCTAssertTrue(app.buttons["home.kpi.pending"].waitForExistence(timeout: 10))
 
-        tabs.buttons["More"].tap()
+        tab(app, "More").tap()
         XCTAssertTrue(app.buttons["more.row.trainers"].waitForExistence(timeout: 5), "People → Trainers")
         XCTAssertFalse(app.buttons["more.row.clock"].exists, "admins do not clock in (1.20)")
         app.buttons["more.viewAs"].tap()
         app.buttons["viewAs.trainer"].tap()
-        XCTAssertTrue(tabs.buttons["Trainers"].waitForExistence(timeout: 5))
-        XCTAssertTrue(tabs.buttons["Trainers"].isSelected, "lands on the directory")
+        XCTAssertTrue(tab(app, "Trainers").waitForExistence(timeout: 5))
+        XCTAssertTrue(tab(app, "Trainers").isSelected, "lands on the directory")
     }
 
     /// My Profile → Appearance: the three choices exist and picking one selects it.
@@ -422,7 +427,7 @@ final class NeatUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Jasmine Lee"].exists)
         snap(app, "team-interns")
 
-        app.tabBars.buttons["Home"].tap()
+        tab(app, "Home").tap()
         let staff = app.buttons["home.kpi.staff"]
         XCTAssertTrue(staff.waitForExistence(timeout: 10))
         // Active people only, the same list as Team (no Analytics headcount since 1.20).
@@ -643,9 +648,9 @@ final class NeatUITests: XCTestCase {
 
         menu.tap(); app.buttons["viewAs.staff"].tap()
         XCTAssertTrue(app.buttons["home.apply.MC"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Leave"].tap()
+        tab(app, "Leave").tap()
         XCTAssertTrue(app.buttons["Apply for Leave"].waitForExistence(timeout: 10), "staff apply for leave")
-        app.tabBars.buttons["Home"].tap()
+        tab(app, "Home").tap()
         XCTAssertFalse(app.buttons["home.kpi.pending"].exists)
         XCTAssertFalse(app.buttons["home.clock.punch"].exists)
         XCTAssertTrue(app.staticTexts["home.viewAs.note"].exists)
@@ -673,8 +678,8 @@ final class NeatUITests: XCTestCase {
         snap(app, "viewas-accountant")
 
         XCTAssertFalse(app.buttons["home.apply.MC"].exists, "accountants have no leave or MC")
-        XCTAssertFalse(app.tabBars.buttons["Leave"].exists, "no Leave tab for accountants")
-        app.tabBars.buttons["More"].tap()
+        XCTAssertFalse(tab(app, "Leave").exists, "no Leave tab for accountants")
+        tab(app, "More").tap()
         XCTAssertTrue(app.buttons["more.row.clock"].waitForExistence(timeout: 5), "accountant view clocks in")
         XCTAssertTrue(app.buttons["more.row.mytimesheet"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["more.row.reconciliation"].exists, "accounting links")
@@ -684,7 +689,7 @@ final class NeatUITests: XCTestCase {
         app.buttons["more.viewAs"].tap(); app.buttons["viewAs.mine"].tap()
         // Switching View As lands on Home; go back to More.
         XCTAssertTrue(app.buttons["home.kpi.pending"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["More"].tap()
+        tab(app, "More").tap()
         XCTAssertTrue(app.buttons["more.row.approvals"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["more.row.staff"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["more.row.settings"].exists)
@@ -692,7 +697,7 @@ final class NeatUITests: XCTestCase {
         XCTAssertFalse(app.buttons["more.apply.MC"].exists, "admins do not apply for MC")
         // Admins have no Leave tab (25 Nov 2026); More → Leave Management is leave management,
         // with no Apply button or own balances.
-        XCTAssertFalse(app.tabBars.buttons["Leave"].exists, "no Leave tab for admins")
+        XCTAssertFalse(tab(app, "Leave").exists, "no Leave tab for admins")
         app.buttons["more.row.leavemgmt"].tap()
         XCTAssertTrue(app.segmentedControls.firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Apply for Leave"].exists)

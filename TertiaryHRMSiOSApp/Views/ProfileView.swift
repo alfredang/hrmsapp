@@ -56,6 +56,7 @@ struct ProfileView: View {
                             AppearanceCard()
                         }
                         .padding(20)
+                        .readableColumn()
                     }
                     .refreshable { await load() }
                 } else {

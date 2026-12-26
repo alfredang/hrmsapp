@@ -94,6 +94,10 @@ enum Theme {
     // MARK: Metrics
     static let corner: CGFloat = 16
     static let controlHeight: CGFloat = 56   // ≥56pt touch targets (HIG)
+    /// Widest a screen's content grows on iPad.
+    static let readableWidth: CGFloat = 700
+    /// "iPhone" or "iPad", for on-screen text.
+    @MainActor static var deviceName: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 }
 
 extension Color {

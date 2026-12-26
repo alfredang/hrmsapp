@@ -64,11 +64,12 @@ struct TeamCalendarView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
+                .readableColumn()
 
                 AsyncContent(state: $state, load: { await load() }) { data in
                     let people = TeamCalendarPeople(data)
                     let person = people.option(personId)
-                    if people.isAvailable { personFilter(people, person) }
+                    if people.isAvailable { personFilter(people, person).readableColumn() }
                     let legendTable = CalendarLegendTable(data.categories)
                     let items = TeamCalendarItem.build(
                         TeamCalendarVisible(data, people: people, personId: person?.id, mineOnly: mineOnly),
@@ -88,6 +89,7 @@ struct TeamCalendarView: View {
                                 dayAgenda(days[selectedDay] ?? [], holiday: holidays[selectedDay], person: person,
                                           offDay: shading?.isOff(selectedDay, calendar: cal) ?? false, legendTable)
                             }
+                            .readableColumn()
                         }
                         .refreshable { await refresh() }
                     case .list:
@@ -544,6 +546,7 @@ struct TeamCalendarView: View {
                 }
             }
             .padding(.bottom, 24)
+            .readableColumn()
         }
     }
 

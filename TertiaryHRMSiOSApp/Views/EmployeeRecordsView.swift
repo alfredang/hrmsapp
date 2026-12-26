@@ -54,6 +54,7 @@ struct EmployeeRecordsView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }
@@ -396,6 +397,7 @@ struct ClockHistoryView: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()
@@ -420,6 +422,7 @@ struct LeaveHistoryListView: View {
                     ForEach(rows) { LeaveRequestRow(request: $0) }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()
@@ -440,6 +443,7 @@ struct PaybackHistoryListView: View {
                     ForEach(rows) { PaybackRow(payback: $0) }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()
@@ -460,6 +464,7 @@ struct ClaimHistoryListView: View {
                     ForEach(rows) { ExpenseClaimRow(claim: $0) }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()

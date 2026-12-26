@@ -24,6 +24,7 @@ struct ExpensesView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
                 .sheet(isPresented: $showNewClaim, onDismiss: { Task { await load() } }) {

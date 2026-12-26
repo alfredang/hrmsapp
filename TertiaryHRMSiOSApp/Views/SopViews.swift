@@ -50,6 +50,7 @@ struct SopListView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }
@@ -164,6 +165,7 @@ struct SopDetailView: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()

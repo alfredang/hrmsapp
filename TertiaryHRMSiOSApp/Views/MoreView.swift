@@ -140,7 +140,7 @@ struct MoreView: View {
                     }
 
                     group("Help") {
-                        link("iPhone Calendar sync", "calendar.badge.checkmark", Theme.premier) { CalendarSyncSettingsView() }
+                        link("\(Theme.deviceName) Calendar sync", "calendar.badge.checkmark", Theme.premier) { CalendarSyncSettingsView() }
                         divider
                         link("Feedback", "bubble.left.and.bubble.right.fill", Theme.sky) { FeedbackView() }
                         divider
@@ -154,6 +154,7 @@ struct MoreView: View {
                         .padding(.top, 6)
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()
@@ -353,6 +354,7 @@ struct FeedbackView: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
             .scrollDismissesKeyboard(.interactively)
         }
@@ -432,6 +434,7 @@ struct AboutView: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()

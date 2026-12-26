@@ -24,6 +24,7 @@ struct TrainerContactsView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }
@@ -128,6 +129,7 @@ struct TrainerContactDetailView: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
         }
         .brandBar()

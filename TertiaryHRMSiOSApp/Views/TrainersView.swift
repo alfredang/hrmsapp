@@ -58,6 +58,7 @@ struct TrainersView: View {
                         }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 12)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }
@@ -517,6 +518,7 @@ struct TrainerProfileView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
             }

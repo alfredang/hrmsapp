@@ -249,6 +249,7 @@ struct RecordSheet: View {
                     }
                 }
                 .padding(20)
+                .readableColumn()
             }
             .background(Theme.backdrop.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)

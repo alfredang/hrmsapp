@@ -154,6 +154,7 @@ struct ApplyLeaveView: View {
                                       action: { submit() })
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .scrollDismissesKeyboard(.interactively)
             }

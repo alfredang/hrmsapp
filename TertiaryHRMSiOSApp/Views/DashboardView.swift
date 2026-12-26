@@ -128,6 +128,7 @@ struct DashboardView: View {
                         }
                     }
                     .padding(20)
+                    .readableColumn()
                 }
                 .refreshable { await load() }
                 }
@@ -186,6 +187,7 @@ struct DashboardView: View {
                 .accessibilityIdentifier("home.trainerAdmin.directory")
             }
             .padding(20)
+            .readableColumn()
         }
         .scrollDismissesKeyboard(.interactively)
         .refreshable { await load() }
